@@ -1,0 +1,43 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+# Proxy inverso: el frontend llama a rutas relativas (/api/v1, /media),
+# Netlify las reenvía al backend FastAPI en Render.
+[[redirects]]
+  from = "/api/*"
+  to = "https://demanoenmano-api.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/media/*"
+  to = "https://demanoenmano-api.onrender.com/media/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/health"
+  to = "https://demanoenmano-api.onrender.com/health"
+  status = 200
+  force = true
+
+# SPA rewrite: todas las rutas de React Router caen en index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Cabeceras para el service worker (PWA): nunca cachear sw.js
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/registerSW.js"
+  [headers.values]
+    Cache-Control = "no-cache"
